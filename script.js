@@ -2,61 +2,70 @@ const dino = document.getElementById("dino");
 const cactus = document.getElementById("cactus");
 
 let isJumping = false;
-let model, webcam, maxPredictions;
+let gameStarted = false;
 
-// Teachable Machine Model URL
-const modelURL = "./model/model.json";
-const metadataURL = "./model/metadata.json";
-
-async function init() {
-    model = await tmImage.load(modelURL, metadataURL);
-    maxPredictions = model.getTotalClasses();
-
-    webcam = new tmImage.Webcam(200, 200, true); // width, height, flip
-    await webcam.setup();
-    await webcam.play();
-    window.requestAnimationFrame(loop);
-
-    document.body.appendChild(webcam.canvas);
-}
-
-async function loop() {
-    webcam.update();
-    await predict();
-    window.requestAnimationFrame(loop);
-}
-
-async function predict() {
-    const prediction = await model.predict(webcam.canvas);
-    const openHand = prediction.find(p => p.className === "jump");
-
-    if (openHand && openHand.probability > 0.9) {
+document.addEventListener("keydown", function (e) {
+    if (e.code == "Space") {
         jump();
     }
-}
+});
 
 function jump() {
     if (isJumping) return;
     isJumping = true;
 
     let upInterval = setInterval(() => {
-        let bottom = parseInt(getComputedStyle(dino).bottom);
-        if (bottom >= 100) {
+        if (parseInt(getComputedStyle(dino).bottom) >= 100) {
             clearInterval(upInterval);
+
+            // Turun
             let downInterval = setInterval(() => {
-                bottom = parseInt(getComputedStyle(dino).bottom);
-                if (bottom <= 0) {
+                if (parseInt(getComputedStyle(dino).bottom) <= 0) {
                     clearInterval(downInterval);
                     isJumping = false;
                 } else {
-                    dino.style.bottom = bottom - 5 + "px";
+                    dino.style.bottom = parseInt(getComputedStyle(dino).bottom) - 5 + "px";
                 }
             }, 20);
         } else {
-            dino.style.bottom = bottom + 5 + "px";
+            dino.style.bottom = parseInt(getComputedStyle(dino).bottom) + 4 + "px";
         }
     }, 20);
 }
 
-// Start everything
-window.addEventListener("load", init);
+
+// gerak kaktus
+let cactusLeft = 600;
+
+function moveCactus() {
+    if (!gameStarted) return;
+
+    cactusLeft -= 5;
+
+    if (cactusLeft < -10) cactusLeft = 600;
+    cactus.style.left = cactusLeft + "px";
+    
+    // deteksi tabrakan
+    const dinoBottom = parseInt(getComputedStyle(dino).bottom);
+    const cactusPosition = cactusLeft;
+
+    if (cactusPosition > 30 && cactusPosition < 70 && dinoBottom < 30) {
+        alert('OHH NOOOOOOOOOOO');
+        clearInterval(gameLoop);
+    }
+}
+
+// const gameLoop = setInterval(moveCactus, 50);
+
+let gameLoop;
+
+function startGame() {
+    if (!gameStarted) {
+        gameStarted = true;
+
+        cactus.style.display = "block";
+        cactus.style.left = "600px";
+
+        gameLoop = setInterval(moveCactus, 50);
+    }
+}
