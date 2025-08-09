@@ -1,56 +1,68 @@
-// More API functions here:
-    // https://github.com/googlecreativelab/teachablemachine-community/tree/master/libraries/image
+let videoElement;
+let camera;
+let labelContainer;
+let handOpen = false;
 
-    // the link to your model provided by Teachable Machine export panel
-    const URL = "./model/";
+async function init() {
+    // Setup webcam video
+    videoElement = document.createElement('video');
+    videoElement.classList.add('input_video');
+    document.getElementById("webcam-container").appendChild(videoElement);
 
-    let model, webcam, labelContainer, maxPredictions;
+    labelContainer = document.getElementById("label-container");
 
-    // Load the image model and setup the webcam
-    async function init() {
-        const modelURL = URL + "model.json";
-        const metadataURL = URL + "metadata.json";
-
-        // load the model and metadata
-        // Refer to tmImage.loadFromFiles() in the API to support files from a file picker
-        // or files from your local hard drive
-        // Note: the pose library adds "tmImage" object to your window (window.tmImage)
-        model = await tmImage.load(modelURL, metadataURL);
-        maxPredictions = model.getTotalClasses();
-
-        // Convenience function to setup a webcam
-        const flip = true; // whether to flip the webcam
-        webcam = new tmImage.Webcam(200, 200, flip); // width, height, flip
-        await webcam.setup(); // request access to the webcam
-        await webcam.play();
-        window.requestAnimationFrame(loop);
-
-        // append elements to the DOM
-        document.getElementById("webcam-container").appendChild(webcam.canvas);
-        labelContainer = document.getElementById("label-container");
-        for (let i = 0; i < maxPredictions; i++) { // and class labels
-            labelContainer.appendChild(document.createElement("div"));
+    const hands = new Hands({
+        locateFile: (file) => {
+            return `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`;
         }
-        startGame()
-    }
+    });
 
-    async function loop() {
-        webcam.update(); // update the webcam frame
-        await predict();
-        window.requestAnimationFrame(loop);
-    }
+    hands.setOptions({
+        maxNumHands: 1,
+        modelComplexity: 1,
+        minDetectionConfidence: 0.7,
+        minTrackingConfidence: 0.5
+    });
 
-    // run the webcam image through the image model
-    async function predict() {
-        // predict can take in an image, video or canvas html element
-        const prediction = await model.predict(webcam.canvas);
-        for (let i = 0; i < maxPredictions; i++) {
-            const classPrediction =
-                prediction[i].className + ": " + prediction[i].probability.toFixed(2);
-            labelContainer.childNodes[i].innerHTML = classPrediction;
-        }
+    hands.onResults(onResults);
 
-        if (prediction[0].probability > 0.7) {
+    camera = new Camera(videoElement, {
+        onFrame: async () => {
+            await hands.send({ image: videoElement });
+        },
+        width: 200,
+        height: 200
+    });
+    camera.start();
+
+    // Wait 3 seconds before starting
+    setTimeout(() => {
+        startGame();
+    }, 3000);
+}
+
+
+function onResults(results) {
+    if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+        let landmarks = results.multiHandLandmarks[0];
+
+        // Example check: distance between index fingertip (8) and base of index finger (5)
+        let tip = landmarks[8];
+        let base = landmarks[5];
+        let distance = Math.sqrt(
+            Math.pow(tip.x - base.x, 2) +
+            Math.pow(tip.y - base.y, 2)
+        );
+
+        // Open if distance above threshold (adjust if needed)
+        handOpen = distance > 0.1;
+
+        labelContainer.innerHTML = handOpen ? "Hand: OPEN" : "Hand: CLOSED";
+
+        if (handOpen) {
             jump();
         }
+    } else {
+        labelContainer.innerHTML = "No hand detected";
     }
+}

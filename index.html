@@ -17,31 +17,34 @@
     </style>
 </head>
 <body>
-    <div class="game border border-dark-subtle rounded shadow mx-auto mt-5">
-        <div id="dino" class="mb-3">
-            <img src="assets/ww.png" alt="" width="50">
-        </div>
-        <div id="cactus" class="mb-1">
-            <img src="assets/cc.png" alt="" width="50">
-        </div>
+    <div class="container mt-5">
+  <div class="row">
+    <!-- Game Column -->
+    <div class="col-md-7">
+      <div class="game border border-dark rounded shadow">
+        <div id="dino" class="mb-2"><img src="assets/ww.jpg" ></div>
+        <div id="cactus" class="mb-2"><img src="assets/cc.jpg" ></div>
+      </div>
     </div>
-    
-    <div class="container mt-0">
-        <div class="card text-center mx-auto ">
-            <div class="container my-3">
-                <h1>Let's avoid him!</h1>
-                <button type="button" onclick="init()" class="btn btn-primary mb-3">Start</button>
-                <div class="card">
-                    <div class="card-body"> 
-                        <div id="webcam-container" class="my-5 rounded border border-secondary-subtle"></div>
-                        <div id="label-container"></div>
-                    </div>
-                </div>
-                
-            </div>
+
+    <!-- Control Column -->
+    <div class="col-md-5">
+      <div class="card shadow text-center">
+        <div class="card-body">
             
+          <h2 class="mb-3">Let's Avoid him!!!</h2>
+          <p class="text-muted">Open your hand to make Wei Wei jump and avoid Chi Cheng!</p>
+          <h4 id="score" class="mb-2">Score: 0</h4>
+
+          <button type="button" onclick="init()" class="btn btn-primary mb-3">Start</button>
+          <div id="webcam-container" class="rounded border border-secondary mb-3"></div>
+          <div id="label-container" class="fw-bold"></div>
         </div>
+      </div>
     </div>
+  </div>
+</div>
+
     
     
     
@@ -49,5 +52,10 @@
     <script src="script.js"></script>
     <script src="model.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js" integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q" crossorigin="anonymous"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+
 </body>
 </html>

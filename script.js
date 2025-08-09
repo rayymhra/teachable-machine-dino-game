@@ -13,16 +13,17 @@ document.addEventListener("keydown", function (e) {
 function jump() {
     if (isJumping) return;
     isJumping = true;
+    dino.classList.add("jump");
 
     let upInterval = setInterval(() => {
-        if (parseInt(getComputedStyle(dino).bottom) >= 100) {
+        if (parseInt(getComputedStyle(dino).bottom) >= 140) {
             clearInterval(upInterval);
 
-            // Turun
             let downInterval = setInterval(() => {
                 if (parseInt(getComputedStyle(dino).bottom) <= 0) {
                     clearInterval(downInterval);
                     isJumping = false;
+                    dino.classList.remove("jump");
                 } else {
                     dino.style.bottom = parseInt(getComputedStyle(dino).bottom) - 5 + "px";
                 }
@@ -32,6 +33,7 @@ function jump() {
         }
     }, 20);
 }
+
 
 
 // gerak kaktus
@@ -50,9 +52,12 @@ function moveCactus() {
     const cactusPosition = cactusLeft;
 
     if (cactusPosition > 30 && cactusPosition < 70 && dinoBottom < 30) {
-        alert('OHH NOOOOOOOOOOO');
-        clearInterval(gameLoop);
-    }
+    dino.classList.add("hit");
+    setTimeout(() => dino.classList.remove("hit"), 400);
+    alert('OHH NOOOOOOOOOOO');
+    clearInterval(gameLoop);
+}
+
 }
 
 // const gameLoop = setInterval(moveCactus, 50);
@@ -67,5 +72,32 @@ function startGame() {
         cactus.style.left = "600px";
 
         gameLoop = setInterval(moveCactus, 50);
+    }
+}
+
+
+let score = 0;
+
+function moveCactus() {
+    if (!gameStarted) return;
+
+    cactusLeft -= 5;
+
+    if (cactusLeft < -10) {
+        cactusLeft = 600;
+        score++;
+        document.getElementById("score").textContent = "Score: " + score;
+    }
+    
+    cactus.style.left = cactusLeft + "px";
+
+    const dinoBottom = parseInt(getComputedStyle(dino).bottom);
+    const cactusPosition = cactusLeft;
+
+    if (cactusPosition > 30 && cactusPosition < 70 && dinoBottom < 30) {
+        dino.classList.add("hit");
+        setTimeout(() => dino.classList.remove("hit"), 400);
+        alert('OHH NOOOOOOOOOOO Chi Cheng caught our Wei Wei~');
+        clearInterval(gameLoop);
     }
 }
