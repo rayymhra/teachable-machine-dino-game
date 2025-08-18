@@ -1,80 +1,62 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Project 01 - Machine Learning</title>
-    <link rel="stylesheet" href="style.css" />
-    
-    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
-    
-    <style>
-        body {
-            background-color: #F5F5DC;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snake Escape - Pastel Runner</title>
+  <link rel="stylesheet" href="style.css" />
+  
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+  
+  <style>
+    body {
+      background-color: #fcefff; /* pastel pink background */
+    }
+  </style>
 </head>
 <body>
-    <div class="container mt-5">
-  <!-- <div class="row">
-    <div class="col-md-7">
-      <div class="game border border-dark rounded shadow">
-        <div id="dino" class="mb-2"><img src="assets/ww.jpg" ></div>
-        <div id="cactus" class="mb-2"><img src="assets/cc.jpg" ></div>
-      </div>
-    </div>
-
-    <div class="col-md-5">
-      <div class="card shadow text-center">
-        <div class="card-body">
-            
-          <h2 class="mb-3">Let's Avoid him!!!</h2>
-          <p class="text-muted">Open your hand to make Wei Wei jump and avoid Chi Cheng!</p>
-          <h4 id="score" class="mb-2">Score: 0</h4>
-
-          <button type="button" onclick="init()" class="btn btn-primary mb-3">Start</button>
-          <div id="webcam-container" class="rounded border border-secondary mb-3"></div>
-          <div id="label-container" class="fw-bold"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div> -->
-
-    
-    
-    
   <div class="bg-hearts"></div>
   <div class="bg-clouds"></div>
-
+  
   <!-- Start overlay -->
   <div id="start-overlay" class="start-overlay">
     <div class="overlay-card">
-      <h1 class="overlay-title">🌸 Pastel Runner 🌸</h1>
-      <p class="overlay-sub">Open your hand to jump. Space works too!</p>
-      <button id="start-btn" class="btn btn-pastel">Start Cute Adventure</button>
+      <h1 class="overlay-title">🌸 Snake Escape 🌸</h1>
+      <p class="overlay-sub">Wei hates snakes... help him avoid Cheng’s pet snake!</p>
+      <p class="overlay-sub small">Open your hand to jump. Space works too!</p>
+      <button id="start-btn" class="btn btn-pastel">Start the game!</button>
       <div id="countdown" class="countdown d-none">3</div>
     </div>
   </div>
-
-  <div class="container mt-5">
+  
+  <div class="container all-game-container">
     <div class="row g-4 align-items-start">
       <!-- Game Column -->
       <div class="col-md-7">
         <div class="game border border-secondary-subtle rounded shadow position-relative">
           <!-- Score badge -->
-          <div id="score" class="score-badge">Score: 0</div>
-
-          <div id="dino"><img src="assets/ww.jpg" alt=""></div>
-          <div id="cactus"><img src="assets/cc.jpg" alt=""></div>
-
+          <div id="score" class="score-badge">Escaped Snakes: 0</div>
+          
+          <!-- Player -->
+          <div id="dino" class="character">
+            <img src="assets/ww.jpg" alt="Wei">
+            <div class="speech-bubble d-none" id="kiyo-bubble">No snakes!! ☝</div>
+          </div>
+          
+          <!-- Obstacle -->
+          <div id="cactus" class="character">
+            <img src="assets/cc.jpg" alt="Cheng">
+            <div class="speech-bubble d-none" id="mori-bubble">Snakes are cute~ 🐍</div>
+          </div>
+          
+          
           <!-- Sparkles container (particles) -->
           <div id="fx-layer" class="fx-layer"></div>
         </div>
       </div>
-
+      
       <!-- Control Column -->
       <div class="col-md-5">
         <div class="card shadow text-center">
@@ -91,24 +73,28 @@
       </div>
     </div>
   </div>
-
-  <!-- Optional: simple game-over modal (Bootstrap) -->
+  
+  <!-- Game-over modal -->
   <div class="modal fade" id="gameOverModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content text-center p-3">
         <h4 class="mb-1">Oh no! 💥</h4>
         <p id="final-score" class="mb-3"></p>
-        <button type="button" class="btn btn-pastel" data-bs-dismiss="modal">Play Again</button>
-      </div>
+        <p class="small">Wei got too close to Cheng’s snake and fainted🐍</p>
+        <button id="play-again" type="button" class="btn btn-pastel" data-bs-dismiss="modal">
+          Play Again
+        </button>
+      
     </div>
   </div>
-    <script src="script.js"></script>
-    <script src="model.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js" integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q" crossorigin="anonymous"></script>
+</div>
 
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+<script src="script.js"></script>
+<script src="model.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
-
 </body>
 </html>

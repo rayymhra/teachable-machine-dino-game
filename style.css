@@ -177,19 +177,25 @@
 
 /* ——— Jump + hit “juice” ——— */
 @keyframes jumpArc {
-  0% { transform: translateY(0) }
-  50% { transform: translateY(-90px) }
-  100% { transform: translateY(0) }
+  0%   { transform: translateY(0); }
+  100% { transform: translateY(-5px); }
 }
-.jump img { animation: jumpArc .5s cubic-bezier(.28,.84,.42,1) both; }
+
+.jump img {
+  animation: jumpArc .25s ease-out forwards;
+}
+
+
+
 
 @keyframes bonk {
   0%,100% { transform: rotate(0deg) translateX(0) }
-  25% { transform: rotate(3deg) translateX(-6px) }
-  50% { transform: rotate(-3deg) translateX(6px) }
-  75% { transform: rotate(2deg) translateX(-4px) }
+  25%     { transform: rotate(1deg) translateX(-2px) }
+  50%     { transform: rotate(-1deg) translateX(2px) }
+  75%     { transform: rotate(.5deg) translateX(1px) }
 }
-.hit img { animation: bonk .4s ease both; }
+.hit img { animation: bonk .25s ease both; }
+
 
 /* ——— Start overlay ——— */
 .start-overlay {
@@ -237,8 +243,8 @@
 }
 
 /* Keep your original sizes */
-#dino { width: 40px; height: 40px; position: absolute; bottom: 0; left: 50px; }
-#cactus { width: 25px; height: 50px; position: absolute; bottom: 0; right: 0; }
+#dino { width: 50px; height: 50px; position: absolute; bottom: 0; left: 50px; }
+#cactus { width: 60px; height: 75px; position: absolute; bottom: 0; right: 0; }
 
 .webcam-box {
   width: 100%;
@@ -269,4 +275,98 @@
   background: rgba(255, 255, 255, 0.7);
   border-radius: 12px;
   z-index: 2;
+}
+
+
+.character {
+  position: relative;
+  display: inline-block;
+}
+
+.speech-bubble {
+  position: absolute;
+  bottom: 120%; /* above character */
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fff;
+  padding: 6px 12px;
+  border-radius: 12px;
+  border: 2px solid #ffb6d9;
+  font-size: 14px;
+  color: #333;
+  white-space: nowrap;
+  z-index: 100;
+}
+
+.speech-bubble::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 8px;
+  border-style: solid;
+  border-color: #fff transparent transparent transparent;
+}
+
+
+.speech-bubble.show {
+  display: inline-block;
+  animation: bubblePop 0.4s ease;
+}
+
+@keyframes bubblePop {
+  0% { transform: translateX(-50%) scale(0.6); opacity: 0; }
+  70% { transform: translateX(-50%) scale(1.05); opacity: 1; }
+  100% { transform: translateX(-50%) scale(1); opacity: 1; }
+}
+
+
+#kiyo-bubble.scared {
+  animation: shakeBubble 0.4s ease-in-out infinite alternate;
+}
+
+@keyframes shakeBubble {
+  0% { transform: translateX(-52%) rotate(-2deg); }
+  100% { transform: translateX(-48%) rotate(2deg); }
+}
+
+#mori-bubble.cute {
+  animation: floaty 2.5s ease-in-out infinite;
+}
+
+@keyframes floaty {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-6px); }
+}
+
+/* Add this in your CSS */
+#bubble {
+  position: absolute;
+  bottom: 150px; /* height above dino */
+  left: 100px; /* align with dino */
+  background: #fff;
+  padding: 10px 15px;
+  border-radius: 15px;
+  border: 2px solid #000;
+  max-width: 200px;
+  text-align: center;
+  font-size: 14px;
+  z-index: 1000; /* always on top */
+  display: none; /* hidden by default */
+}
+
+#bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -10px;
+  left: 20px;
+  border-width: 10px;
+  border-style: solid;
+  border-color: #fff transparent transparent transparent;
+}
+
+
+.all-game-container {
+    margin-top: 8rem;
 }

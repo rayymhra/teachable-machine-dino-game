@@ -117,6 +117,21 @@ let score = 0;
 let gameLoop;
 let cactusLeft = 600;
 
+// Speech bubble helper
+function showBubble(id, text, duration = 1500) {
+  const bubble = document.getElementById(id);
+  if (!bubble) return;
+
+  bubble.textContent = text;
+  bubble.classList.remove("d-none");
+
+  setTimeout(() => {
+    bubble.classList.add("d-none");
+  }, duration);
+}
+
+
+// Event listeners
 document.addEventListener("keydown", (e) => {
   if (e.code === "Space") {
     e.preventDefault();
@@ -142,21 +157,22 @@ function beginCountdownThenStart() {
       countdownEl.classList.add("d-none");
       startGame();
     }
-  }, 800); // snappy cute countdown
+  }, 800);
 }
 
 function startGame() {
   if (gameStarted) return;
   gameStarted = true;
 
-  // reset state
   score = 0;
   scoreEl.textContent = "Score: 0";
   cactusLeft = 600;
   cactus.style.left = "600px";
   cactus.style.display = "block";
 
-  // start loop
+  // little story moment
+  showBubble("kiyo-bubble", "Run!!", 1800);
+
   gameLoop = setInterval(moveCactus, 50);
 }
 
@@ -175,17 +191,22 @@ function jump() {
   if (isJumping) return;
   isJumping = true;
 
-  // CSS “juice” on the image
   dino.classList.add("jump");
 
-  // Make sparkles at feet
+  // Sparkles
   const dinoRect = dino.getBoundingClientRect();
   const gameRect = dino.parentElement.getBoundingClientRect();
-  createSparkles(dinoRect.left - gameRect.left + 18, dinoRect.bottom - gameRect.top - 10, 8);
+  createSparkles(
+    dinoRect.left - gameRect.left + 18,
+    dinoRect.bottom - gameRect.top - 10,
+    8
+  );
 
-  // Your existing numeric motion
+  // cute bubble
+  showBubble("kiyo-bubble", "Eeep!!", 1000);
+
   let upInterval = setInterval(() => {
-    if (parseInt(getComputedStyle(dino).bottom) >= 140) { // a bit higher for drama
+    if (parseInt(getComputedStyle(dino).bottom) >= 140) {
       clearInterval(upInterval);
 
       let downInterval = setInterval(() => {
@@ -208,25 +229,30 @@ function jump() {
 function moveCactus() {
   if (!gameStarted) return;
 
-  cactusLeft -= 5;
+  cactusLeft -= 8;
   if (cactusLeft < -10) {
     cactusLeft = 600;
     score++;
     scoreEl.textContent = "Score: " + score;
+
+    // Chi Cheng teases when missed
+    showBubble("mori-bubble", "Missed my snake? 🐍", 1300);
   }
   cactus.style.left = cactusLeft + "px";
 
-  // collision
   const dinoBottom = parseInt(getComputedStyle(dino).bottom);
   const cactusPos = cactusLeft;
 
   if (cactusPos > 30 && cactusPos < 70 && dinoBottom < 30) {
-    // cute wobble
     dino.classList.add("hit");
     setTimeout(() => dino.classList.remove("hit"), 400);
 
     clearInterval(gameLoop);
     gameStarted = false;
+
+    // Both react
+    showBubble("mori-bubble", "Gotcha! 🐍", 1800);
+    showBubble("kiyo-bubble", "Noooo, snakes!!", 2000);
 
     const modal = document.getElementById("gameOverModal");
     if (modal) {
@@ -236,7 +262,6 @@ function moveCactus() {
       alert(`Oh no! Your score: ${score}`);
     }
 
-    // reset dino position
     dino.style.bottom = "0px";
   }
 }
@@ -255,3 +280,39 @@ const cameraLoading = document.getElementById("camera-loading");
 //   await webcam.play(); // after play succeeds
 //   cameraLoading.style.display = "none"; // hide when ready
 // }
+
+
+
+
+// Call inside events:
+// when game starts -> Kiyo says "Run!!"
+// when jumping -> "Eeep!!"
+// when hit -> Mori says "Gotcha!"
+
+
+function resetGame() {
+  // Reset character positions
+  dino.style.bottom = "0px";
+  cactusLeft = 600;
+  cactus.style.left = cactusLeft + "px";
+  cactus.style.display = "block";
+
+  // Reset score
+  score = 0;
+  scoreEl.textContent = "Score: 0";
+
+  // Restart game loop
+  gameStarted = true;
+  gameLoop = setInterval(moveCactus, 50);
+
+  // Kiyo says something when restart
+  showBubble("kiyo-bubble", "Here we go again!!", 1600);
+}
+
+document.getElementById("play-again").addEventListener("click", resetGame);
+
+function gameOver() {
+  isGameOver = true;
+  clearInterval(gameLoop);
+  document.getElementById("game-over").style.display = "block";
+}
