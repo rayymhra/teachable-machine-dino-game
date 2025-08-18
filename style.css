@@ -1,6 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
 
-body {
+/* body {
     background: linear-gradient(to bottom, #ffe4ec, #fff0f5);
     font-family: "Poppins", sans-serif;
 }
@@ -13,7 +13,6 @@ body {
     position: relative;
     background-color: #fff;
     overflow: hidden;
-    /* padding-bottom: 10px; */
 }
 
 #dino {
@@ -35,16 +34,6 @@ body {
 }
 
 
-/* #dino img, #cactus img {
-    display: block;
-} */
-
-
-/* @keyframes jumpAnimation {
-    0% { transform: translateY(0); }
-    50% { transform: translateY(-80px); }
-    100% { transform: translateY(0); }
-} */
 
 @keyframes hitAnimation {
     0% { transform: rotate(0); }
@@ -54,9 +43,6 @@ body {
     100% { transform: rotate(0); }
 }
 
-/* .jump {
-    animation: jumpAnimation 0.5s ease;
-} */
 
 .hit {
     animation: hitAnimation 0.4s ease;
@@ -88,4 +74,199 @@ body {
     color: rgb(250, 253, 255) !important;
     border-color: #62a4b9 !important;
 
+} */
+
+
+/* ——— Pastel background layers ——— */
+.bg-hearts, .bg-clouds {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.bg-hearts {
+  background: radial-gradient(circle at 20% 10%, #ffd6e7 0 12%, transparent 13%),
+              radial-gradient(circle at 80% 15%, #ffe5f2 0 10%, transparent 11%),
+              radial-gradient(circle at 30% 80%, #ffe1ef 0 14%, transparent 15%),
+              linear-gradient(to bottom, #ffeaf3, #fff6fb);
+  animation: gentleGlow 6s ease-in-out infinite alternate;
+}
+@keyframes gentleGlow {
+  from { filter: brightness(1); } to { filter: brightness(1.08); }
+}
+
+.bg-clouds::before, .bg-clouds::after {
+  content: "";
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(ellipse at top left, rgba(255,255,255,.8) 0 50%, transparent 55%),
+    radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.7) 0 50%, transparent 55%),
+    radial-gradient(ellipse at 80% 30%, rgba(255,255,255,.6) 0 50%, transparent 55%);
+  background-size: 35% 25%, 25% 18%, 30% 22%;
+  background-repeat: no-repeat;
+  animation: cloudsDrift 40s linear infinite;
+  opacity: .6;
+}
+@keyframes cloudsDrift {
+  from { background-position: -10% 0, 30% 10%, 90% 5%; }
+  to   { background-position: 110% 0, 130% 10%, 10% 5%; }
+}
+
+/* ——— Game box polish ——— */
+.game {
+  padding-bottom: 14px;
+  background: linear-gradient(#fff, #fff9fc);
+  border-radius: 16px;
+  position: relative;
+  width: 100%;
+  height: 260px; /* give it more room */
+  margin: 0 auto; /* center */
+  display: flex;
+  align-items: flex-end; /* so dino + cactus sit on the “ground” */
+  overflow: hidden;
+}
+
+.game::after {
+  content: "";
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 6px;
+  background: #ffd7ea;
+}
+
+
+/* Make images fill their blocks neatly */
+#dino img, #cactus img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Cute score badge */
+.score-badge {
+  position: absolute;
+  top: 8px; left: 10px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #ffd7ea;
+  border: 2px solid #ffbcd8;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #7a3c56;
+  box-shadow: 0 2px 0 #ffbcd8;
+}
+
+/* Sparkles/particles layer */
+.fx-layer { position: absolute; inset: 0; pointer-events: none; }
+.sparkle {
+  position: absolute;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 40%, #ffd7ea 41% 100%);
+  opacity: 0;
+  animation: sparklePop 700ms ease-out forwards;
+}
+@keyframes sparklePop {
+  0% { transform: scale(.1) translateY(10px); opacity: 0; }
+  50% { opacity: 1; }
+  100% { transform: scale(1.4) translateY(-24px); opacity: 0; }
+}
+
+/* ——— Jump + hit “juice” ——— */
+@keyframes jumpArc {
+  0% { transform: translateY(0) }
+  50% { transform: translateY(-90px) }
+  100% { transform: translateY(0) }
+}
+.jump img { animation: jumpArc .5s cubic-bezier(.28,.84,.42,1) both; }
+
+@keyframes bonk {
+  0%,100% { transform: rotate(0deg) translateX(0) }
+  25% { transform: rotate(3deg) translateX(-6px) }
+  50% { transform: rotate(-3deg) translateX(6px) }
+  75% { transform: rotate(2deg) translateX(-4px) }
+}
+.hit img { animation: bonk .4s ease both; }
+
+/* ——— Start overlay ——— */
+.start-overlay {
+  position: fixed; inset: 0; display: grid; place-items: center;
+  background: rgba(255, 240, 245, .92);
+  z-index: 50;
+}
+.overlay-card {
+  background: #fff;
+  border: 2px solid #ffbcd8;
+  border-radius: 20px;
+  padding: 28px 24px;
+  text-align: center;
+  box-shadow: 0 8px 0 #ffd7ea;
+  width: min(520px, 92vw);
+}
+.overlay-title { margin: 0 0 6px; font-weight: 800; color: #7a3c56; }
+.overlay-sub { margin: 0 0 16px; color: #a35b79; }
+
+.btn-pastel {
+  background: #ffbcd8; border: 2px solid #ff9fc6; color: #6f344d; font-weight: 700;
+  border-radius: 999px; padding: 10px 18px;
+  box-shadow: 0 4px 0 #ff9fc6;
+}
+.btn-pastel:hover { filter: brightness(1.05); }
+
+.countdown {
+  margin-top: 14px; font-size: 2rem; font-weight: 800; color: #7a3c56;
+  animation: popIn .4s ease;
+}
+@keyframes popIn { from { transform: scale(.8); opacity: .2 } to { transform: scale(1); opacity: 1 } }
+
+/* ——— Webcam box fun state ——— */
+.webcam-box {
+  min-height: 220px;
+  background: linear-gradient(135deg, #fff0f6, #ffe4f0);
+  border: 4px solid #ffbcd8 !important;
+  box-shadow: 0 6px 0 #ffcfe3;
+}
+.webcam-box.ok   { border-color: #98e69e !important; box-shadow: 0 6px 0 #7fd487; }
+.webcam-box.wait { border-color: #ffc06b !important; box-shadow: 0 6px 0 #f3aa55; }
+
+.gesture-indicator {
+  position: absolute; top: 6px; right: 10px; font-size: 22px;
+}
+
+/* Keep your original sizes */
+#dino { width: 40px; height: 40px; position: absolute; bottom: 0; left: 50px; }
+#cactus { width: 25px; height: 50px; position: absolute; bottom: 0; right: 0; }
+
+.webcam-box {
+  width: 100%;
+  height: 200px; /* adjust if you want bigger */
+  background: #fce4ec; /* pastel pink placeholder */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.webcam-box video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.camera-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1rem;
+  color: #7a3c56;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 12px;
+  z-index: 2;
 }
